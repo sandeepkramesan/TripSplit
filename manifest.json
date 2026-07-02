@@ -2,8 +2,8 @@
   "name": "TripSplit",
   "short_name": "TripSplit",
   "description": "Split trip bills with friends. Keep the memories.",
-  "start_url": "https://sandeepkramesan.github.io/tripsplit/",
-  "scope": "https://sandeepkramesan.github.io/tripsplit/",
+  "start_url": ".",
+  "scope": ".",
   "display": "standalone",
   "orientation": "portrait",
   "background_color": "#060b14",
@@ -40,5 +40,5 @@
       "form_factor": "narrow"
     }
   ],
-  "id": "https://sandeepkramesan.github.io/tripsplit/"
+  "prefer_related_applications": false
 }
