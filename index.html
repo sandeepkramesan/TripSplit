@@ -6,13 +6,13 @@
 <title>TripSplit ✈️</title>
 
 <!-- ── PWA ── -->
-<link rel="manifest" href="/tripsplit/manifest.json">
+<link rel="manifest" href="https://sandeepkramesan.github.io/tripsplit/manifest.json">
 <meta name="theme-color" content="#060b14">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="TripSplit">
-<link rel="apple-touch-icon" href="/tripsplit/icons/icon-192.png">
+<link rel="apple-touch-icon" href="https://sandeepkramesan.github.io/tripsplit/icons/icon-192.png">
 
 <!-- ── SEO / Social ── -->
 <meta name="description" content="Split trip bills with friends and settle up in seconds.">
@@ -2189,7 +2189,9 @@ importFileInput.addEventListener('change', async (e) => {
         // Seed local state immediately from the file so the UI renders right
         // away — don't wait for the onSnapshot round-trip which may arrive
         // after a brief delay and could briefly show a blank/stale state.
-        rememberTrip(data.tripCode, data.tripName || 'Unnamed Trip');
+        // Mark as creator on import — if you have the export file you're
+        // the trip owner. ✕ on this trip will offer permanent cloud delete.
+        rememberTrip(data.tripCode, data.tripName || 'Unnamed Trip', true);
         enterTrip(data.tripCode); // resets UI and starts listener
         // apply file data directly into the now-blank UI
         applyRemoteData({

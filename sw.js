@@ -1,6 +1,6 @@
 // TripSplit Service Worker
 // Cache name — bump version here whenever you update the app
-const CACHE = 'tripsplit-v16';
+const CACHE = 'tripsplit-v17';
 
 // Files to pre-cache on install
 const PRECACHE = [
