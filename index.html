@@ -556,6 +556,91 @@ textarea{
 /* ════════ DIVIDER ════════ */
 .divider{height:1px;background:var(--border);margin:22px 0;}
 
+/* ── Offline indicator banner ── */
+#offlineBanner{
+  position:fixed;top:0;left:0;right:0;z-index:500;
+  background:rgba(255,107,107,0.12);
+  border-bottom:1px solid rgba(255,107,107,0.35);
+  color:var(--coral);font-size:13px;font-weight:600;font-family:var(--font);
+  text-align:center;padding:10px 16px;
+  padding-top:max(10px,env(safe-area-inset-top));
+  display:none;align-items:center;justify-content:center;gap:8px;
+  backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);
+}
+#offlineBanner.show{display:flex;}
+#offlineBanner .offline-dot{
+  width:7px;height:7px;border-radius:50%;
+  background:var(--coral);flex-shrink:0;
+  animation:blink 1.2s ease-in-out infinite;
+}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.2}}
+
+/* ── Edit expense button ── */
+.log-edit-btn{
+  background:rgba(56,189,248,.1);
+  border:1px solid rgba(56,189,248,.2);
+  color:var(--sky);border-radius:8px;
+  width:30px;height:30px;font-size:13px;
+  cursor:pointer;flex-shrink:0;
+  display:flex;align-items:center;justify-content:center;
+  transition:all .2s;
+}
+.log-edit-btn:hover{background:rgba(56,189,248,.22);transform:scale(1.08);}
+
+/* ── Expense row in edit mode ── */
+.log-saved-row.editing{
+  border-color:rgba(56,189,248,.4);
+  background:rgba(56,189,248,.05);
+}
+
+/* ── Expense delete confirm ── */
+.exp-del-confirm{
+  display:none;
+  align-items:center;gap:8px;
+  padding:8px 14px;
+  background:rgba(255,107,107,.08);
+  border-top:1px solid rgba(255,107,107,.15);
+  border-radius:0 0 12px 12px;
+  font-size:12px;color:var(--muted);
+}
+.exp-del-confirm.show{display:flex;}
+.exp-del-confirm span{flex:1;}
+.exp-del-yes{
+  background:rgba(255,107,107,.2);border:1px solid rgba(255,107,107,.4);
+  color:var(--coral);border-radius:7px;padding:4px 12px;
+  font-size:12px;font-weight:700;font-family:var(--font);cursor:pointer;
+}
+.exp-del-no{
+  background:transparent;border:1px solid var(--border2);
+  color:var(--muted);border-radius:7px;padding:4px 10px;
+  font-size:12px;font-weight:600;font-family:var(--font);cursor:pointer;
+}
+
+/* ── Settlement rows ── */
+.payment-wrap{ margin-bottom:8px; }
+.payment{ margin-bottom:0; }
+.settle-btn{
+  width:100%;margin-top:4px;
+  background:rgba(52,211,153,.08);color:var(--mint);
+  border:1px solid rgba(52,211,153,.2);border-radius:10px;
+  padding:7px;font-size:12px;font-weight:700;font-family:var(--font);
+  cursor:pointer;transition:all .2s;display:flex;align-items:center;justify-content:center;gap:6px;
+}
+.settle-btn:hover{background:rgba(52,211,153,.18);}
+.settle-btn.settled{
+  background:rgba(52,211,153,.15);color:var(--mint);
+  border-color:rgba(52,211,153,.4);opacity:.7;cursor:default;
+}
+.payment.settled-payment{
+  opacity:.5;
+  border-left-color:var(--mint);
+}
+.payment.settled-payment .payer,
+.payment.settled-payment .receiver,
+.payment.settled-payment .amt{
+  text-decoration:line-through;
+}
+
 /* ════════ FOOTER ════════ */
 .footer{
   text-align:center;margin-top:44px;
@@ -621,6 +706,7 @@ textarea{
   box-shadow:0 8px 30px rgba(0,0,0,.4);
 }
 .toast.show{transform:translateX(-50%) translateY(0);}
+
 
 /* ════════ RESPONSIVE ════════ */
 @media(max-width:580px){
@@ -831,6 +917,19 @@ textarea{
     </div>
   </div>
 </div>
+<!-- ── Remove from My Trips confirm (non-creator) ── -->
+<div class="modal-overlay" id="removeTripModal">
+  <div class="modal-box">
+    <div class="modal-icon">📂</div>
+    <div class="modal-title">Remove from My Trips?</div>
+    <div class="modal-sub">This removes the trip from your device only. The trip data stays in the cloud — you can rejoin anytime with the code.</div>
+    <div class="modal-btns">
+      <button class="modal-cancel" id="removeTripNo">Keep it</button>
+      <button class="modal-confirm" id="removeTripYes">Remove</button>
+    </div>
+  </div>
+</div>
+
 <svg class="doodle-canvas" xmlns="http://www.w3.org/2000/svg">
   <!-- dotted flight path arc top-left to bottom-right -->
   <path d="M -20 80 Q 200 -30 420 120 Q 640 270 900 180"
@@ -906,6 +1005,7 @@ textarea{
     box-shadow:0 4px 20px rgba(56,189,248,0.2);
     padding:0;
   "><svg width="44" height="44" viewBox="0 0 44 44" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M26 8L14 22L26 36" stroke="#38bdf8" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+
 
   <div class="header">
     <div class="logo-wrap">
@@ -1008,14 +1108,22 @@ textarea{
 </div>
 
 <div class="ftw-corner">ftw.</div>
+<!-- ── Offline Banner ── -->
+<div id="offlineBanner">
+  <span class="offline-dot"></span>
+  <span>You're offline — changes will sync when reconnected</span>
+</div>
+
 <div class="toast" id="toast"></div>
 
 <script>
 // ════════ STATE ════════
-let friends   = [];
-let expenses  = [];
-let nextFId   = 1;
-let nextEId   = 1;
+let friends     = [];
+let expenses    = [];
+let settlements = {}; // key: "from→to", value: true if settled
+let nextFId     = 1;
+let nextEId     = 1;
+let editingEid  = null; // id of expense currently being edited
 let paidForSelected = new Set(); // set of names currently selected in the paid-for dropdown
 
 let tripCode    = null;          // current shared trip code
@@ -1106,9 +1214,9 @@ function renderMyTrips() {
         pendingDeleteCode = t.code;
         document.getElementById('deleteTripModal').classList.add('show');
       } else {
-        // member tapping ✕ — just remove locally, Firestore untouched
-        forgetTrip(t.code);
-        renderMyTrips();
+        // member tapping ✕ — confirm before removing locally
+        pendingRemoveCode = t.code;
+        document.getElementById('removeTripModal').classList.add('show');
       }
     });
     myTripsList.appendChild(item);
@@ -1205,7 +1313,7 @@ function tripDocRef(code) {
 function snapshotPayload() {
   return {
     tripName: document.getElementById('tripName').value || '',
-    friends, expenses, nextFId, nextEId,
+    friends, expenses, settlements, nextFId, nextEId,
     updatedAt: fb.serverTimestamp ? fb.serverTimestamp() : Date.now()
   };
 }
@@ -1225,9 +1333,17 @@ function saveState() {
   }, 400);
 }
 
+const offlineBanner = document.getElementById('offlineBanner');
+
 function setConnStatus(online) {
   connDot.classList.toggle('offline', !online);
+  offlineBanner.style.display = online ? 'none' : 'flex';
 }
+
+// also detect browser-level offline/online events
+window.addEventListener('offline', () => setConnStatus(false));
+window.addEventListener('online',  () => setConnStatus(true));
+if (!navigator.onLine) setConnStatus(false); // catch already-offline state on page load
 
 // apply a remote snapshot into local state + re-render everything
 function applyRemoteData(data) {
@@ -1248,10 +1364,11 @@ function applyRemoteData(data) {
     return;
   }
 
-  friends  = data.friends  || [];
-  expenses = data.expenses || [];
-  nextFId  = data.nextFId  || 1;
-  nextEId  = data.nextEId  || 1;
+  friends     = data.friends     || [];
+  expenses    = data.expenses    || [];
+  settlements = data.settlements || {};
+  nextFId     = data.nextFId     || 1;
+  nextEId     = data.nextEId     || 1;
 
   const tn = document.getElementById('tripName');
   if (document.activeElement !== tn) tn.value = data.tripName || '';
@@ -1383,10 +1500,12 @@ function enterTrip(code, isSwitch) {
   backBtn.style.display = 'flex'; // show back button
 
   // ── fully reset all UI so previous trip data never bleeds through ──
-  friends  = [];
-  expenses = [];
-  nextFId  = 1;
-  nextEId  = 1;
+  friends     = [];
+  expenses    = [];
+  settlements = {};
+  nextFId     = 1;
+  nextEId     = 1;
+  editingEid  = null;
   paidForSelected.clear();
   friendsList.innerHTML    = '';
   expenseEntries.innerHTML = '';
@@ -1408,8 +1527,29 @@ function enterTrip(code, isSwitch) {
   startListening(code);
 }
 
-// ── delete trip modal ──
+// ── delete / remove trip modals ──
 let pendingDeleteCode = null;
+let pendingRemoveCode = null;
+
+// wire remove-trip modal (non-creator)
+document.getElementById('removeTripNo').addEventListener('click', () => {
+  document.getElementById('removeTripModal').classList.remove('show');
+  pendingRemoveCode = null;
+});
+document.getElementById('removeTripModal').addEventListener('click', e => {
+  if (e.target === document.getElementById('removeTripModal')) {
+    document.getElementById('removeTripModal').classList.remove('show');
+    pendingRemoveCode = null;
+  }
+});
+document.getElementById('removeTripYes').addEventListener('click', () => {
+  document.getElementById('removeTripModal').classList.remove('show');
+  if (!pendingRemoveCode) return;
+  forgetTrip(pendingRemoveCode);
+  pendingRemoveCode = null;
+  renderMyTrips();
+  showToast('📂 Removed from your trips list','var(--sky)','rgba(56,189,248,.3)');
+});
 
 document.getElementById('deleteTripNo').addEventListener('click', () => {
   document.getElementById('deleteTripModal').classList.remove('show');
@@ -1632,20 +1772,46 @@ function logExpense() {
   if (!amt||amt<=0) { showToast('💸 Enter an amount!','var(--gold)','rgba(251,191,36,.3)'); expAmt.focus(); return; }
   if (!payer)       { showToast('👤 Who paid?','var(--gold)','rgba(251,191,36,.3)'); expPayer.focus(); return; }
 
-  // resolve "paid for" — empty set means everyone
   const named = friends.filter(f => f.name).map(f => f.name);
   const paidFor = paidForSelected.size === 0 ? [...named] : [...paidForSelected];
   if (paidFor.length === 0) { showToast('👥 Select who this was paid for','var(--gold)','rgba(251,191,36,.3)'); return; }
 
-  const now = new Date();
-  const ts  = now.toLocaleDateString('en-IN',{day:'2-digit',month:'short'})
-             +' · '+now.toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit',hour12:true});
-
-  const entry = { id: nextEId++, desc, payer, paidFor, amount: amt, ts };
-  expenses.push(entry);
-  renderExpenseEntry(entry);
-  updatePersonTotals();
-  saveState();
+  if (editingEid !== null) {
+    // ── SAVE EDIT ──
+    const idx = expenses.findIndex(x => x.id === editingEid);
+    if (idx !== -1) {
+      expenses[idx] = { ...expenses[idx], desc, payer, paidFor, amount: amt };
+      // re-render just this row
+      const oldRow = expenseEntries.querySelector(`[data-eid="${editingEid}"]`);
+      if (oldRow) {
+        const newRow = document.createElement('div');
+        expenseEntries.insertBefore(newRow, oldRow);
+        oldRow.remove();
+        // replace placeholder with proper render
+        const entry = expenses[idx];
+        const placeholder = expenseEntries.querySelector('div:not(.log-saved-row):not(.no-expenses)');
+        if (placeholder) placeholder.remove();
+        renderExpenseEntry(entry);
+        // move to correct position (was inserted at end by renderExpenseEntry)
+        const rendered = expenseEntries.querySelector(`[data-eid="${entry.id}"]`);
+        if (rendered) expenseEntries.insertBefore(rendered, expenseEntries.children[idx] || null);
+      }
+    }
+    cancelEditExpense();
+    updatePersonTotals();
+    saveState();
+    showToast('✅ Expense updated!','var(--mint)','rgba(52,211,153,.3)');
+  } else {
+    // ── NEW EXPENSE ──
+    const now = new Date();
+    const ts  = now.toLocaleDateString('en-IN',{day:'2-digit',month:'short'})
+               +' · '+now.toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit',hour12:true});
+    const entry = { id: nextEId++, desc, payer, paidFor, amount: amt, ts };
+    expenses.push(entry);
+    renderExpenseEntry(entry);
+    updatePersonTotals();
+    saveState();
+  }
 
   expDesc.value = ''; expAmt.value = '';
   paidForSelected.clear();
@@ -1662,8 +1828,8 @@ function renderExpenseEntry(e) {
   row.dataset.eid = e.id;
   const namedCount = friends.filter(f=>f.name).length;
   const paidForLabel = (!e.paidFor || e.paidFor.length === namedCount)
-    ? 'Everyone'
-    : e.paidFor.join(', ');
+    ? 'Everyone' : e.paidFor.join(', ');
+
   row.innerHTML = `
     <div class="log-saved-meta">
       <span class="log-saved-desc">${esc(e.desc)}</span>
@@ -1674,16 +1840,77 @@ function renderExpenseEntry(e) {
       <div class="log-saved-who">by ${esc(e.payer)}</div>
       <div class="log-saved-for">for ${esc(paidForLabel)}</div>
     </div>
-    <button class="log-del-btn" title="Remove">✕</button>`;
+    <div style="display:flex;flex-direction:column;gap:4px;flex-shrink:0">
+      <button class="log-edit-btn" title="Edit">✏️</button>
+      <button class="log-del-btn" title="Delete">✕</button>
+    </div>
+    <div class="exp-del-confirm">
+      <span>Delete this expense?</span>
+      <button class="exp-del-yes">Yes</button>
+      <button class="exp-del-no">No</button>
+    </div>`;
 
+  // edit
+  row.querySelector('.log-edit-btn').addEventListener('click', () => {
+    startEditExpense(e, row);
+  });
+
+  // delete — show inline confirm first
   row.querySelector('.log-del-btn').addEventListener('click', () => {
+    const conf = row.querySelector('.exp-del-confirm');
+    conf.classList.toggle('show');
+    row.style.flexWrap = conf.classList.contains('show') ? 'wrap' : 'nowrap';
+  });
+  row.querySelector('.exp-del-no').addEventListener('click', () => {
+    row.querySelector('.exp-del-confirm').classList.remove('show');
+    row.style.flexWrap = 'nowrap';
+  });
+  row.querySelector('.exp-del-yes').addEventListener('click', () => {
     expenses = expenses.filter(x => x.id !== e.id);
     row.remove();
     if (!expenses.length) showNoExpenses();
     updatePersonTotals();
     saveState();
   });
+
   expenseEntries.appendChild(row);
+}
+
+// ── Edit expense: populate input fields ──
+function startEditExpense(e, row) {
+  // cancel any other active edit first
+  if (editingEid !== null) cancelEditExpense();
+  editingEid = e.id;
+
+  expDesc.value  = e.desc;
+  expAmt.value   = e.amount;
+  expPayer.value = e.payer;
+
+  // set paid-for selection
+  paidForSelected.clear();
+  const named = friends.filter(f=>f.name).map(f=>f.name);
+  if (e.paidFor && e.paidFor.length !== named.length) {
+    e.paidFor.forEach(n => paidForSelected.add(n));
+  }
+  rebuildPaidForDropdown();
+
+  // swap ＋ button to ✓ save
+  logExpBtn.textContent = '✓';
+  logExpBtn.style.background = 'rgba(52,211,153,.2)';
+  logExpBtn.style.borderColor = 'rgba(52,211,153,.4)';
+  logExpBtn.style.color = 'var(--mint)';
+  row.classList.add('editing');
+  expDesc.focus();
+  expDesc.scrollIntoView({behavior:'smooth',block:'center'});
+}
+
+function cancelEditExpense() {
+  editingEid = null;
+  logExpBtn.textContent = '＋';
+  logExpBtn.style.background = '';
+  logExpBtn.style.borderColor = '';
+  logExpBtn.style.color = '';
+  document.querySelectorAll('.log-saved-row.editing').forEach(r=>r.classList.remove('editing'));
 }
 
 function showNoExpenses() {
@@ -1771,10 +1998,34 @@ function showSummary(people, total, transactions) {
     payments.innerHTML = "<div class='payment' style='border-left-color:var(--mint)'>🎉 Everyone's already settled up!</div>";
   } else {
     transactions.forEach(t => {
-      const d = document.createElement('div');
-      d.className = 'payment';
-      d.innerHTML = `<span class="payer">${esc(t.from)}</span><span class="arrow">→</span><span class="receiver">${esc(t.to)}</span><span class="amt">₹${t.amount.toFixed(2)}</span>`;
-      payments.appendChild(d);
+      const key = `${t.from}→${t.to}`;
+      const isSettled = !!settlements[key];
+
+      const wrap = document.createElement('div');
+      wrap.className = 'payment-wrap';
+
+      const row = document.createElement('div');
+      row.className = 'payment' + (isSettled ? ' settled-payment' : '');
+      row.innerHTML = `<span class="payer">${esc(t.from)}</span><span class="arrow">→</span><span class="receiver">${esc(t.to)}</span><span class="amt">₹${t.amount.toFixed(2)}</span>`;
+
+      const btn = document.createElement('button');
+      btn.className = 'settle-btn' + (isSettled ? ' settled' : '');
+      btn.innerHTML = isSettled ? '✅ Settled' : '💸 Mark as Settled';
+      if (!isSettled) {
+        btn.addEventListener('click', () => {
+          settlements[key] = true;
+          row.classList.add('settled-payment');
+          btn.className = 'settle-btn settled';
+          btn.innerHTML = '✅ Settled';
+          saveState();
+          generateWhatsApp(people, total, transactions);
+          showToast('✅ Payment marked settled!','var(--mint)','rgba(52,211,153,.3)');
+        });
+      }
+
+      wrap.appendChild(row);
+      wrap.appendChild(btn);
+      payments.appendChild(wrap);
     });
   }
   generateWhatsApp(people, total, transactions);
@@ -1795,7 +2046,11 @@ function generateWhatsApp(people, total, transactions) {
   });
   t += `\n💸 Who Pays Whom\n`;
   if (!transactions.length) { t += 'Everyone has already paid equally! 🎉'; }
-  else { transactions.forEach(x => { t += `• ${x.from} → ${x.to} : ₹${x.amount.toFixed(2)}\n`; }); }
+  else { transactions.forEach(x => {
+    const key = `${x.from}→${x.to}`;
+    const tag = settlements[key] ? ' ✅' : '';
+    t += `• ${x.from} → ${x.to} : ₹${x.amount.toFixed(2)}${tag}\n`;
+  }); }
   t += `\n\nGenerated by TripSplit ✈️ · ftw.`;
   document.getElementById('summaryText').value = t;
 }
@@ -1904,11 +2159,12 @@ importFileInput.addEventListener('change', async (e) => {
         enterTrip(data.tripCode); // resets UI and starts listener
         // apply file data directly into the now-blank UI
         applyRemoteData({
-          tripName: data.tripName,
-          friends:  data.friends  || [],
-          expenses: data.expenses || [],
-          nextFId:  data.nextFId  || 1,
-          nextEId:  data.nextEId  || 1,
+          tripName:    data.tripName,
+          friends:     data.friends     || [],
+          expenses:    data.expenses    || [],
+          settlements: data.settlements || {},
+          nextFId:     data.nextFId     || 1,
+          nextEId:     data.nextEId     || 1,
         });
         showToast('📂 Trip restored from file!','var(--lime)','rgba(163,230,53,.3)');
       } catch (err) {
