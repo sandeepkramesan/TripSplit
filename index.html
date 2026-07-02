@@ -1777,24 +1777,56 @@ function logExpense() {
   if (paidFor.length === 0) { showToast('👥 Select who this was paid for','var(--gold)','rgba(251,191,36,.3)'); return; }
 
   if (editingEid !== null) {
-    // ── SAVE EDIT ──
+    // ── SAVE EDIT ── update in-place, no DOM remove/re-create
     const idx = expenses.findIndex(x => x.id === editingEid);
     if (idx !== -1) {
       expenses[idx] = { ...expenses[idx], desc, payer, paidFor, amount: amt };
-      // re-render just this row
-      const oldRow = expenseEntries.querySelector(`[data-eid="${editingEid}"]`);
-      if (oldRow) {
-        const newRow = document.createElement('div');
-        expenseEntries.insertBefore(newRow, oldRow);
-        oldRow.remove();
-        // replace placeholder with proper render
-        const entry = expenses[idx];
-        const placeholder = expenseEntries.querySelector('div:not(.log-saved-row):not(.no-expenses)');
-        if (placeholder) placeholder.remove();
-        renderExpenseEntry(entry);
-        // move to correct position (was inserted at end by renderExpenseEntry)
-        const rendered = expenseEntries.querySelector(`[data-eid="${entry.id}"]`);
-        if (rendered) expenseEntries.insertBefore(rendered, expenseEntries.children[idx] || null);
+      const entry = expenses[idx];
+      const existingRow = expenseEntries.querySelector(`[data-eid="${editingEid}"]`);
+      if (existingRow) {
+        // update the row content in-place — no position changes, no ghost rows
+        const namedCount = friends.filter(f=>f.name).length;
+        const paidForLabel = (!entry.paidFor || entry.paidFor.length === namedCount)
+          ? 'Everyone' : entry.paidFor.join(', ');
+        existingRow.innerHTML = `
+          <div class="log-saved-meta">
+            <span class="log-saved-desc">${esc(entry.desc)}</span>
+            <span class="log-saved-sub">${esc(entry.ts)}</span>
+          </div>
+          <div class="log-saved-right">
+            <div class="log-saved-amt">₹${entry.amount.toFixed(2)}</div>
+            <div class="log-saved-who">by ${esc(entry.payer)}</div>
+            <div class="log-saved-for">for ${esc(paidForLabel)}</div>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:4px;flex-shrink:0">
+            <button class="log-edit-btn" title="Edit">✏️</button>
+            <button class="log-del-btn" title="Delete">✕</button>
+          </div>
+          <div class="exp-del-confirm">
+            <span>Delete this expense?</span>
+            <button class="exp-del-yes">Yes</button>
+            <button class="exp-del-no">No</button>
+          </div>`;
+        existingRow.style.flexWrap = 'nowrap'; // reset any leftover wrap state
+        existingRow.classList.remove('editing');
+        // re-wire buttons on the updated row
+        existingRow.querySelector('.log-edit-btn').addEventListener('click', () => startEditExpense(entry, existingRow));
+        existingRow.querySelector('.log-del-btn').addEventListener('click', () => {
+          const conf = existingRow.querySelector('.exp-del-confirm');
+          conf.classList.toggle('show');
+          existingRow.style.flexWrap = conf.classList.contains('show') ? 'wrap' : 'nowrap';
+        });
+        existingRow.querySelector('.exp-del-no').addEventListener('click', () => {
+          existingRow.querySelector('.exp-del-confirm').classList.remove('show');
+          existingRow.style.flexWrap = 'nowrap';
+        });
+        existingRow.querySelector('.exp-del-yes').addEventListener('click', () => {
+          expenses = expenses.filter(x => x.id !== entry.id);
+          existingRow.remove();
+          if (!expenses.length) showNoExpenses();
+          updatePersonTotals();
+          saveState();
+        });
       }
     }
     cancelEditExpense();
@@ -2102,6 +2134,7 @@ exportBtn.addEventListener('click', () => {
     tripName,
     friends,
     expenses,
+    settlements,
     nextFId,
     nextEId
   };
@@ -2144,12 +2177,13 @@ importFileInput.addEventListener('change', async (e) => {
 
         // Write file data to Firestore first
         await fb.setDoc(ref, {
-          tripName: data.tripName || 'Unnamed Trip',
-          friends:  data.friends  || [],
-          expenses: data.expenses || [],
-          nextFId:  data.nextFId  || 1,
-          nextEId:  data.nextEId  || 1,
-          updatedAt: fb.serverTimestamp()
+          tripName:    data.tripName    || 'Unnamed Trip',
+          friends:     data.friends     || [],
+          expenses:    data.expenses    || [],
+          settlements: data.settlements || {},
+          nextFId:     data.nextFId     || 1,
+          nextEId:     data.nextEId     || 1,
+          updatedAt:   fb.serverTimestamp()
         });
 
         // Seed local state immediately from the file so the UI renders right
@@ -2166,6 +2200,13 @@ importFileInput.addEventListener('change', async (e) => {
           nextFId:     data.nextFId     || 1,
           nextEId:     data.nextEId     || 1,
         });
+        // if the file had settlements, auto-calculate the split so the
+        // settled/unsettled state is immediately visible without the user
+        // having to manually press Calculate Split
+        if (data.expenses && data.expenses.length &&
+            data.settlements && Object.keys(data.settlements).length) {
+          setTimeout(() => calculateSplit(), 200);
+        }
         showToast('📂 Trip restored from file!','var(--lime)','rgba(163,230,53,.3)');
       } catch (err) {
         console.error(err);
