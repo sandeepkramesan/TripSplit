@@ -618,7 +618,83 @@ textarea{
 
 /* ── Settlement rows ── */
 .payment-wrap{ margin-bottom:8px; }
-.payment{ margin-bottom:0; }
+.payment{ margin-bottom:0; cursor:pointer; }
+.payment:hover{ border-color:rgba(56,189,248,.35); }
+
+/* ── Bottom sheet (shared by both breakdowns) ── */
+.bottom-sheet-overlay{
+  position:fixed;inset:0;z-index:600;
+  background:rgba(0,0,0,.6);
+  display:none;align-items:flex-end;
+  backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);
+}
+.bottom-sheet-overlay.open{ display:flex; }
+.bottom-sheet{
+  background:var(--card);
+  border:1px solid var(--border2);
+  border-radius:24px 24px 0 0;
+  width:100%;max-height:78vh;
+  display:flex;flex-direction:column;
+  padding:0 0 env(safe-area-inset-bottom,16px);
+  animation:sheet-up .28s cubic-bezier(.32,1.1,.64,1);
+}
+@keyframes sheet-up{from{transform:translateY(100%)}to{transform:translateY(0)}}
+.sheet-handle{
+  width:40px;height:4px;border-radius:2px;
+  background:var(--border2);margin:12px auto 0;flex-shrink:0;
+}
+.sheet-header{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:14px 20px 12px;border-bottom:1px solid var(--border);flex-shrink:0;
+}
+.sheet-title{ font-size:16px;font-weight:700;color:var(--text); }
+.sheet-close{
+  background:var(--card2);border:1px solid var(--border);
+  color:var(--muted);border-radius:50%;width:30px;height:30px;
+  font-size:14px;cursor:pointer;
+  display:flex;align-items:center;justify-content:center;
+  transition:all .15s;
+}
+.sheet-close:hover{ color:var(--text);border-color:var(--border2); }
+.sheet-body{ overflow-y:auto;padding:14px 20px 20px;flex:1; }
+
+/* ── Spend breakdown item (traveller sheet) ── */
+.spend-item{
+  display:flex;justify-content:space-between;align-items:flex-start;
+  background:var(--card2);border:1px solid var(--border);
+  border-left:3px solid var(--lime);
+  border-radius:12px;padding:12px 14px;margin-bottom:8px;
+}
+.spend-item-left{ flex:1;min-width:0; }
+.spend-item-desc{ font-size:14px;font-weight:600;color:var(--text); }
+.spend-item-meta{ font-size:12px;color:var(--muted);margin-top:2px; }
+.spend-item-amt{ font-size:16px;font-weight:700;color:var(--gold);flex-shrink:0;margin-left:12px; }
+
+/* ── Transaction breakdown item (who pays whom sheet) ── */
+.txn-breakdown-item{
+  background:var(--card2);border:1px solid var(--border);
+  border-radius:12px;padding:12px 14px;margin-bottom:8px;
+}
+.txn-bd-desc{ font-size:14px;font-weight:600;color:var(--text);margin-bottom:4px; }
+.txn-bd-math{
+  display:flex;align-items:center;gap:6px;flex-wrap:wrap;
+  font-size:12px;color:var(--muted);margin-bottom:4px;
+}
+.txn-bd-math .total-paid{ color:var(--sky); }
+.txn-bd-math .people-cnt{ color:var(--muted); }
+.txn-bd-math .owed{ color:var(--coral);font-weight:700; }
+.txn-bd-total{
+  margin-top:10px;padding-top:10px;
+  border-top:1px solid var(--border);
+  display:flex;justify-content:space-between;align-items:center;
+  font-size:14px;font-weight:700;
+}
+.txn-bd-total .label{ color:var(--muted); }
+.txn-bd-total .value{ color:var(--gold); }
+.sheet-empty{
+  text-align:center;padding:30px 0;
+  font-family:var(--hand);font-size:18px;color:var(--muted);
+}
 .settle-btn{
   width:100%;margin-top:4px;
   background:rgba(52,211,153,.08);color:var(--mint);
@@ -1119,6 +1195,30 @@ textarea{
   </div>
 
   <div class="footer">made with <span class="heart">🧡</span> by <span class="brand">FTW.</span></div>
+</div>
+
+<!-- ── Traveller Spend Breakdown Sheet ── -->
+<div class="bottom-sheet-overlay" id="spendSheet">
+  <div class="bottom-sheet">
+    <div class="sheet-handle"></div>
+    <div class="sheet-header">
+      <span class="sheet-title" id="spendSheetTitle">Spend Breakdown</span>
+      <button class="sheet-close" id="spendSheetClose">✕</button>
+    </div>
+    <div class="sheet-body" id="spendSheetBody"></div>
+  </div>
+</div>
+
+<!-- ── Transaction Calculation Breakdown Sheet ── -->
+<div class="bottom-sheet-overlay" id="txnSheet">
+  <div class="bottom-sheet">
+    <div class="sheet-handle"></div>
+    <div class="sheet-header">
+      <span class="sheet-title" id="txnSheetTitle">How this was calculated</span>
+      <button class="sheet-close" id="txnSheetClose">✕</button>
+    </div>
+    <div class="sheet-body" id="txnSheetBody"></div>
+  </div>
 </div>
 
 <div class="ftw-corner">ftw.</div>
@@ -1977,6 +2077,9 @@ function updatePersonTotals() {
     const chip = document.createElement('div');
     chip.className = 'person-chip';
     chip.innerHTML = `<span class="chip-name">${esc(f.name)}</span><span class="chip-amt">₹${tot.toFixed(2)}</span>`;
+    chip.style.cursor = 'pointer';
+    chip.title = `Tap to see ${f.name}'s expenses`;
+    chip.addEventListener('click', () => openSpendSheet(f.name));
     personTotals.appendChild(chip);
   });
 }
@@ -2027,10 +2130,10 @@ function calculateSplit() {
     if (creditors[j].amount <= 0.01) j++;
   }
 
-  showSummary(people, total, transactions);
+  showSummary(people, total, transactions, named);
 }
 
-function showSummary(people, total, transactions) {
+function showSummary(people, total, transactions, named) {
   const el = document.getElementById('summary');
   el.style.display = 'block';
   setTimeout(()=>el.scrollIntoView({behavior:'smooth',block:'start'}),60);
@@ -2054,6 +2157,8 @@ function showSummary(people, total, transactions) {
       const row = document.createElement('div');
       row.className = 'payment' + (isSettled ? ' settled-payment' : '');
       row.innerHTML = `<span class="payer">${esc(t.from)}</span><span class="arrow">→</span><span class="receiver">${esc(t.to)}</span><span class="amt">₹${t.amount.toFixed(2)}</span>`;
+      row.title = 'Tap to see how this was calculated';
+      row.addEventListener('click', () => openTxnSheet(t, named));
 
       const btn = document.createElement('button');
       btn.className = 'settle-btn' + (isSettled ? ' settled' : '');
@@ -2323,6 +2428,108 @@ function esc(s) {
   return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
 }
 
+// ════════ SPEND BREAKDOWN SHEET ════════
+const spendSheet      = document.getElementById('spendSheet');
+const spendSheetTitle = document.getElementById('spendSheetTitle');
+const spendSheetBody  = document.getElementById('spendSheetBody');
+const spendSheetClose = document.getElementById('spendSheetClose');
+
+function openSpendSheet(name) {
+  spendSheetTitle.textContent = `${name}'s Expenses`;
+  spendSheetBody.innerHTML = '';
+
+  // expenses this person paid
+  const paid = expenses.filter(e => e.payer === name);
+  if (!paid.length) {
+    spendSheetBody.innerHTML = `<div class="sheet-empty">No expenses logged for ${esc(name)} yet.</div>`;
+  } else {
+    paid.forEach(e => {
+      const named = friends.filter(f => f.name).map(f => f.name);
+      const forStr = (!e.paidFor || e.paidFor.length === named.length)
+        ? 'Everyone' : e.paidFor.join(', ');
+      const div = document.createElement('div');
+      div.className = 'spend-item';
+      div.innerHTML = `
+        <div class="spend-item-left">
+          <div class="spend-item-desc">${esc(e.desc)}</div>
+          <div class="spend-item-meta">For: ${esc(forStr)} · ${esc(e.ts)}</div>
+        </div>
+        <div class="spend-item-amt">₹${e.amount.toFixed(2)}</div>`;
+      spendSheetBody.appendChild(div);
+    });
+
+    // total row
+    const total = paid.reduce((s, e) => s + e.amount, 0);
+    const totalDiv = document.createElement('div');
+    totalDiv.style.cssText = 'margin-top:12px;padding-top:12px;border-top:1px solid var(--border);display:flex;justify-content:space-between;font-weight:700;font-size:15px;';
+    totalDiv.innerHTML = `<span style="color:var(--muted)">Total paid by ${esc(name)}</span><span style="color:var(--gold)">₹${total.toFixed(2)}</span>`;
+    spendSheetBody.appendChild(totalDiv);
+  }
+
+  spendSheet.classList.add('open');
+}
+
+spendSheetClose.addEventListener('click', () => spendSheet.classList.remove('open'));
+spendSheet.addEventListener('click', e => { if (e.target === spendSheet) spendSheet.classList.remove('open'); });
+
+// ════════ TRANSACTION BREAKDOWN SHEET ════════
+const txnSheet      = document.getElementById('txnSheet');
+const txnSheetTitle = document.getElementById('txnSheetTitle');
+const txnSheetBody  = document.getElementById('txnSheetBody');
+const txnSheetClose = document.getElementById('txnSheetClose');
+
+function openTxnSheet(t, named) {
+  txnSheetTitle.textContent = `${t.from} → ${t.to}`;
+  txnSheetBody.innerHTML = '';
+
+  // For each expense where t.to paid AND t.from was in paidFor,
+  // t.from owes t.to their share of that expense.
+  const allNamed = named ? named.map(f => f.name) : friends.filter(f=>f.name).map(f=>f.name);
+  const contributions = [];
+
+  expenses.forEach(e => {
+    if (e.payer !== t.to) return; // only expenses t.to paid for
+    const paidFor = (e.paidFor && e.paidFor.length > 0) ? e.paidFor : [...allNamed];
+    if (!paidFor.includes(t.from)) return; // t.from wasn't in this expense
+    const validFor = paidFor.filter(n => allNamed.includes(n));
+    const share = e.amount / validFor.length;
+    contributions.push({ desc: e.desc, total: e.amount, share, count: validFor.length, ts: e.ts });
+  });
+
+  if (!contributions.length) {
+    txnSheetBody.innerHTML = `<div class="sheet-empty">No direct expense contributions found.</div>`;
+  } else {
+    contributions.forEach(c => {
+      const div = document.createElement('div');
+      div.className = 'txn-breakdown-item';
+      div.innerHTML = `
+        <div class="txn-bd-desc">${esc(c.desc)}</div>
+        <div class="txn-bd-math">
+          <span class="total-paid">₹${c.total.toFixed(2)}</span>
+          <span class="people-cnt">÷ ${c.count} ${c.count === 1 ? 'person' : 'people'}</span>
+          <span>=</span>
+          <span class="owed">₹${c.share.toFixed(2)} owed</span>
+        </div>
+        <div style="font-size:11px;color:var(--muted)">${esc(c.ts)}</div>`;
+      txnSheetBody.appendChild(div);
+    });
+
+    // total row
+    const runningTotal = contributions.reduce((s, c) => s + c.share, 0);
+    const totalDiv = document.createElement('div');
+    totalDiv.className = 'txn-bd-total';
+    totalDiv.innerHTML = `
+      <span class="label">${esc(t.from)} owes ${esc(t.to)}</span>
+      <span class="value">₹${runningTotal.toFixed(2)}</span>`;
+    txnSheetBody.appendChild(totalDiv);
+  }
+
+  txnSheet.classList.add('open');
+}
+
+txnSheetClose.addEventListener('click', () => txnSheet.classList.remove('open'));
+txnSheet.addEventListener('click', e => { if (e.target === txnSheet) txnSheet.classList.remove('open'); });
+
 // ════════ BOOT ════════
 (function init() {
   showNoExpenses(); // placeholder until a trip loads
@@ -2483,6 +2690,96 @@ if (!isStandalone && !alreadyDismissedToday()) {
     });
   }
 }
+
+// ── "Open in App" banner for shared trip links opened in browser ─────────────
+// When someone taps a ?trip= link in WhatsApp/iMessage/etc., it opens in the
+// browser even if they have the PWA installed. We can't force the PWA to open,
+// but we can show a banner reminding them to switch to the installed app.
+(function showOpenInAppBanner() {
+  // Only relevant if: (a) opened in browser (not standalone), (b) has a ?trip= param
+  const hasDeepLink = new URLSearchParams(window.location.search).has('trip');
+  if (isStandalone || !hasDeepLink) return;
+
+  // Build the banner
+  const openBanner = document.createElement('div');
+  openBanner.id = 'openInAppBanner';
+
+  const tripCode_ = new URLSearchParams(window.location.search).get('trip') || '';
+
+  // On Android we can try an intent URL that Chrome understands to open the PWA
+  // On iOS we can only guide the user
+  const isAndroidChrome = /android/i.test(ua) && /chrome/i.test(ua);
+
+  openBanner.innerHTML = `
+    <div style="display:flex;align-items:center;gap:12px;flex:1;min-width:0">
+      <span style="font-size:28px;flex-shrink:0">✈️</span>
+      <div style="min-width:0">
+        <div style="font-weight:700;font-size:14px;color:#e8f4ff;margin-bottom:3px">
+          Open in TripSplit app
+        </div>
+        <div style="font-size:12px;color:#5a7a9a;line-height:1.4">
+          ${isAndroidChrome
+            ? 'Tap <strong style="color:#38bdf8">Open App</strong> for the best experience'
+            : 'Open <strong style="color:#38bdf8">TripSplit</strong> from your home screen, then paste or tap the trip code <strong style="color:#a3e635;letter-spacing:1px">${tripCode_}</strong>'}
+        </div>
+      </div>
+    </div>
+    <div style="display:flex;gap:8px;flex-shrink:0;align-items:center">
+      ${isAndroidChrome ? `<button id="openAppBtn" style="
+        background:linear-gradient(135deg,#38bdf8,#9b72ff);
+        color:#fff;border:none;border-radius:10px;
+        padding:8px 14px;font-size:12px;font-weight:700;
+        font-family:'Space Grotesk',sans-serif;cursor:pointer;
+        white-space:nowrap;">Open App</button>` : ''}
+      <button id="openBannerClose" style="
+        background:transparent;border:none;color:#5a7a9a;
+        font-size:20px;cursor:pointer;padding:2px 4px;line-height:1">✕</button>
+    </div>
+  `;
+
+  Object.assign(openBanner.style, {
+    position: 'fixed',
+    bottom: '0', left: '0', right: '0',
+    background: '#0d1525',
+    borderTop: '1px solid rgba(56,189,248,0.3)',
+    padding: '14px 16px',
+    paddingBottom: 'max(14px, env(safe-area-inset-bottom))',
+    display: 'flex',
+    alignItems: 'center',
+    gap: '12px',
+    zIndex: '700',
+    boxShadow: '0 -4px 30px rgba(0,0,0,0.5)',
+    fontFamily: "'Space Grotesk',sans-serif",
+    animation: 'slideUp .3s ease'
+  });
+
+  // inject slide-up animation if not already there
+  if (!document.getElementById('openBannerStyle')) {
+    const style = document.createElement('style');
+    style.id = 'openBannerStyle';
+    style.textContent = `@keyframes slideUp{from{transform:translateY(100%);opacity:0}to{transform:translateY(0);opacity:1}}`;
+    document.head.appendChild(style);
+  }
+
+  document.body.appendChild(openBanner);
+
+  // Android: try intent URL to open PWA directly
+  document.addEventListener('click', e => {
+    if (e.target.id === 'openAppBtn') {
+      // intent:// scheme asks Chrome to open the URL in the installed PWA scope
+      const intentUrl = `intent://sandeepkramesan.github.io/tripsplit/?trip=${tripCode_}#Intent;scheme=https;package=com.android.chrome;end`;
+      window.location.href = intentUrl;
+      // Fallback: if intent didn't work after 1.5s, just close the banner
+      setTimeout(() => { openBanner.remove(); }, 1500);
+    }
+    if (e.target.id === 'openBannerClose') {
+      openBanner.style.animation = 'none';
+      openBanner.style.transform = 'translateY(100%)';
+      openBanner.style.transition = 'transform .25s ease';
+      setTimeout(() => openBanner.remove(), 250);
+    }
+  });
+})();
 </script>
 </body>
 </html>
