@@ -2482,47 +2482,124 @@ function openTxnSheet(t, named) {
   txnSheetTitle.textContent = `${t.from} → ${t.to}`;
   txnSheetBody.innerHTML = '';
 
-  // For each expense where t.to paid AND t.from was in paidFor,
-  // t.from owes t.to their share of that expense.
   const allNamed = named ? named.map(f => f.name) : friends.filter(f=>f.name).map(f=>f.name);
-  const contributions = [];
+
+  // ── Recompute net balances exactly as calculateSplit does ──────────────────
+  // This ensures the breakdown always matches the settlement figure shown.
+  const balance = {};
+  allNamed.forEach(n => { balance[n] = 0; });
+
+  // Track per-expense what each person was charged (for the UI breakdown)
+  const chargesFor   = {}; // chargesFor[name] = [{desc, payer, share, ts}]
+  const creditsFor   = {}; // creditsFor[name]  = [{desc, total, ts}]
+  allNamed.forEach(n => { chargesFor[n] = []; creditsFor[n] = []; });
 
   expenses.forEach(e => {
-    if (e.payer !== t.to) return; // only expenses t.to paid for
-    const paidFor = (e.paidFor && e.paidFor.length > 0) ? e.paidFor : [...allNamed];
-    if (!paidFor.includes(t.from)) return; // t.from wasn't in this expense
-    const validFor = paidFor.filter(n => allNamed.includes(n));
+    const paidFor   = (e.paidFor && e.paidFor.length > 0) ? e.paidFor : [...allNamed];
+    const validFor  = paidFor.filter(n => balance[n] !== undefined);
+    if (!validFor.length) return;
     const share = e.amount / validFor.length;
-    contributions.push({ desc: e.desc, total: e.amount, share, count: validFor.length, ts: e.ts });
+
+    if (balance[e.payer] !== undefined) {
+      balance[e.payer] += e.amount;
+      creditsFor[e.payer].push({ desc: e.desc, total: e.amount, ts: e.ts });
+    }
+    validFor.forEach(n => {
+      balance[n] -= share;
+      chargesFor[n].push({ desc: e.desc, payer: e.payer, share, count: validFor.length, total: e.amount, ts: e.ts });
+    });
   });
 
-  if (!contributions.length) {
-    txnSheetBody.innerHTML = `<div class="sheet-empty">No direct expense contributions found.</div>`;
-  } else {
-    contributions.forEach(c => {
-      const div = document.createElement('div');
-      div.className = 'txn-breakdown-item';
-      div.innerHTML = `
-        <div class="txn-bd-desc">${esc(c.desc)}</div>
-        <div class="txn-bd-math">
-          <span class="total-paid">₹${c.total.toFixed(2)}</span>
-          <span class="people-cnt">÷ ${c.count} ${c.count === 1 ? 'person' : 'people'}</span>
-          <span>=</span>
-          <span class="owed">₹${c.share.toFixed(2)} owed</span>
-        </div>
-        <div style="font-size:11px;color:var(--muted)">${esc(c.ts)}</div>`;
-      txnSheetBody.appendChild(div);
-    });
+  // t.from has a negative net (owes money), t.to has positive (is owed)
+  const fromNet = +balance[t.from].toFixed(2); // negative
+  const toNet   = +balance[t.to].toFixed(2);   // positive
 
-    // total row
-    const runningTotal = contributions.reduce((s, c) => s + c.share, 0);
-    const totalDiv = document.createElement('div');
-    totalDiv.className = 'txn-bd-total';
-    totalDiv.innerHTML = `
-      <span class="label">${esc(t.from)} owes ${esc(t.to)}</span>
-      <span class="value">₹${runningTotal.toFixed(2)}</span>`;
-    txnSheetBody.appendChild(totalDiv);
+  // ── Section 1: What t.from owes overall ───────────────────────────────────
+  const fromCharges = chargesFor[t.from] || [];
+  const fromCredits = creditsFor[t.from] || [];
+
+  if (fromCharges.length || fromCredits.length) {
+    const hdr = document.createElement('div');
+    hdr.style.cssText = 'font-size:11px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:var(--sky);margin-bottom:10px;';
+    hdr.textContent = `${t.from}'s position`;
+    txnSheetBody.appendChild(hdr);
   }
+
+  // Charges (what they owe)
+  fromCharges.forEach(c => {
+    const div = document.createElement('div');
+    div.className = 'txn-breakdown-item';
+    div.innerHTML = `
+      <div class="txn-bd-desc">${esc(c.desc)}</div>
+      <div class="txn-bd-math">
+        <span style="color:var(--muted)">Paid by ${esc(c.payer)}</span>
+        <span class="people-cnt">· ₹${c.total.toFixed(2)} ÷ ${c.count}</span>
+        <span>=</span>
+        <span class="owed">−₹${c.share.toFixed(2)}</span>
+      </div>`;
+    txnSheetBody.appendChild(div);
+  });
+
+  // Credits (what they paid for others)
+  fromCredits.forEach(c => {
+    const div = document.createElement('div');
+    div.className = 'txn-breakdown-item';
+    div.style.borderLeftColor = 'var(--mint)';
+    div.innerHTML = `
+      <div class="txn-bd-desc">${esc(c.desc)}</div>
+      <div class="txn-bd-math">
+        <span style="color:var(--muted)">Paid by ${esc(t.from)}</span>
+        <span>=</span>
+        <span style="color:var(--mint);font-weight:700">+₹${c.total.toFixed(2)}</span>
+      </div>`;
+    txnSheetBody.appendChild(div);
+  });
+
+  // t.from net position
+  const fromNetDiv = document.createElement('div');
+  fromNetDiv.style.cssText = 'display:flex;justify-content:space-between;font-size:13px;font-weight:700;padding:10px 0 14px;border-bottom:1px solid var(--border);margin-bottom:14px;';
+  fromNetDiv.innerHTML = `
+    <span style="color:var(--muted)">${esc(t.from)}'s net position</span>
+    <span style="color:${fromNet < 0 ? 'var(--coral)' : 'var(--mint)'}">
+      ${fromNet < 0 ? '−' : '+'}₹${Math.abs(fromNet).toFixed(2)}
+      ${fromNet < 0 ? '(owes money)' : '(is owed)'}
+    </span>`;
+  txnSheetBody.appendChild(fromNetDiv);
+
+  // ── Section 2: Settlement explanation ─────────────────────────────────────
+  const hdr2 = document.createElement('div');
+  hdr2.style.cssText = 'font-size:11px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:var(--purple);margin-bottom:10px;';
+  hdr2.textContent = 'Settlement';
+  txnSheetBody.appendChild(hdr2);
+
+  const explDiv = document.createElement('div');
+  explDiv.className = 'txn-breakdown-item';
+  explDiv.style.borderLeftColor = 'var(--purple)';
+
+  // The settlement amount is min(|fromNet|, toNet) — what the algorithm assigned
+  const settleAmt = t.amount;
+  explDiv.innerHTML = `
+    <div class="txn-bd-desc">${esc(t.from)} owes ${esc(t.to)} a total of ₹${settleAmt.toFixed(2)}</div>
+    <div class="txn-bd-math" style="margin-top:6px;line-height:1.6">
+      ${esc(t.from)} has a net balance of
+      <span style="color:var(--coral);font-weight:700">−₹${Math.abs(fromNet).toFixed(2)}</span>
+      across all expenses.<br>
+      ${esc(t.to)} is owed
+      <span style="color:var(--mint);font-weight:700">+₹${toNet.toFixed(2)}</span>
+      in total.<br>
+      The algorithm settles
+      <span style="color:var(--gold);font-weight:700">₹${settleAmt.toFixed(2)}</span>
+      of ${esc(t.from)}'s debt directly to ${esc(t.to)}.
+    </div>`;
+  txnSheetBody.appendChild(explDiv);
+
+  // Final total row matching the settlement amount
+  const totalDiv = document.createElement('div');
+  totalDiv.className = 'txn-bd-total';
+  totalDiv.innerHTML = `
+    <span class="label">${esc(t.from)} pays ${esc(t.to)}</span>
+    <span class="value">₹${settleAmt.toFixed(2)}</span>`;
+  txnSheetBody.appendChild(totalDiv);
 
   txnSheet.classList.add('open');
 }
