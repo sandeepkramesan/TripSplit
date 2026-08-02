@@ -271,7 +271,7 @@ select option{background:var(--card2);}
   box-shadow:0 0 0 2px rgba(56,189,248,.1);
 }
 
-/* ════════ EXPENSE LOG INPUT ROW ════════ */
+/* ════════ THE TAB INPUT ROW ════════ */
 .exp-input-grid{
   background:var(--card2);border:1px solid rgba(163,230,53,.15);
   border-radius:16px;padding:12px 14px;
@@ -404,7 +404,7 @@ select option{background:var(--card2);}
   border:1.5px dashed var(--border2);border-radius:14px;
 }
 
-/* ════════ RUNNING TOTALS ════════ */
+/* ════════ WHO'S BALLIN' ════════ */
 .person-totals{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;}
 .person-chip{
   background:var(--card3);border:1px solid var(--border2);
@@ -658,7 +658,7 @@ textarea{
 .sheet-close:hover{ color:var(--text);border-color:var(--border2); }
 .sheet-body{ overflow-y:auto;padding:14px 20px 20px;flex:1; }
 
-/* ── Spend breakdown item (traveller sheet) ── */
+/* ── Spend breakdown item (homie sheet) ── */
 .spend-item{
   display:flex;justify-content:space-between;align-items:flex-start;
   background:var(--card2);border:1px solid var(--border);
@@ -942,7 +942,7 @@ textarea{
   <div class="gate-box">
     <div class="gate-logo">✈️</div>
     <h1>TripSplit</h1>
-    <p class="gate-sub">Split bills. Keep the memories.</p>
+    <p class="gate-sub">Split bills. No cap, no drama. ✌️</p>
 
     <!-- My Trips — saved trip codes on this device -->
     <div id="myTripsSection" style="display:none;text-align:left;margin-bottom:18px;">
@@ -952,22 +952,22 @@ textarea{
     </div>
 
     <div class="gate-tabs">
-      <div class="gate-tab active" id="tabCreate">Create Trip</div>
-      <div class="gate-tab" id="tabJoin">Join Trip</div>
+      <div class="gate-tab active" id="tabCreate">Start the Vibe 🎯</div>
+      <div class="gate-tab" id="tabJoin">Hop In 🏃</div>
     </div>
 
     <div class="gate-panel active" id="panelCreate">
-      <label>Trip Name</label>
-      <input type="text" id="gateTripName" placeholder="e.g. Goa Squad 2026 🏖️" style="text-align:left;text-transform:none;letter-spacing:normal;font-size:14px;font-weight:400;margin-bottom:14px;">
-      <button class="gate-btn" id="createTripBtn">✈️ Create Trip</button>
-      <p class="gate-hint">You'll get a 6-character code to share with your group.</p>
+      <label>The Vibe Name</label>
+      <input type="text" id="gateTripName" placeholder="e.g. Goa Squad 2026 🏖️ no cap" style="text-align:left;text-transform:none;letter-spacing:normal;font-size:14px;font-weight:400;margin-bottom:14px;">
+      <button class="gate-btn" id="createTripBtn">✈️ Start the Vibe</button>
+      <p class="gate-hint">You'll get a code to drop in the group chat 📲</p>
     </div>
 
     <div class="gate-panel" id="panelJoin">
       <label>Trip Code</label>
       <input type="text" id="gateTripCode" placeholder="ABC123" maxlength="6">
-      <button class="gate-btn" id="joinTripBtn">🔗 Join Trip</button>
-      <p class="gate-hint">Ask a group member for the 6-character trip code.</p>
+      <button class="gate-btn" id="joinTripBtn">🔗 Hop In</button>
+      <p class="gate-hint">Get the code from your squad and hop in 🏃</p>
     </div>
 
     <p class="gate-error" id="gateError"></p>
@@ -977,7 +977,7 @@ textarea{
       📂 Import Trip File
     </button>
     <input type="file" id="importFileInput" accept="application/json,.json" style="display:none;">
-    <p class="gate-hint">Got a trip file from a friend or your old phone? Import it here.</p>
+    <p class="gate-hint">Got the receipts file? Drop it here 📂</p>
   </div>
 </div>
 
@@ -988,8 +988,8 @@ textarea{
     <div class="modal-title">Trip Menu</div>
     <div class="modal-sub">You're in trip <strong id="leaveModalCode">------</strong>. Your data stays safe in the cloud either way.</div>
     <div class="modal-btns" style="flex-direction:column;">
-      <button class="gate-btn" id="switchTripBtn" style="margin-top:0;">🔁 Switch to Another Trip</button>
-      <button class="modal-cancel" id="leaveCancel" style="margin-top:10px;">Stay Here</button>
+      <button class="gate-btn" id="switchTripBtn" style="margin-top:0;">🔁 🔁 Switch Vibes</button>
+      <button class="modal-cancel" id="leaveCancel" style="margin-top:10px;">Keep it 🙌</button>
     </div>
   </div>
 </div>
@@ -999,7 +999,7 @@ textarea{
   <div class="modal-box">
     <div class="modal-icon">🗑️</div>
     <div class="modal-title">Delete trip for everyone?</div>
-    <div class="modal-sub">You created this trip. Deleting it will permanently erase all travellers and expenses from the cloud — no one in the group can access it anymore.</div>
+    <div class="modal-sub">You created this trip. Deleting it will permanently erase all homies and expenses from the cloud — no one in the group can access it anymore.</div>
     <div class="modal-btns">
       <button class="modal-cancel" id="deleteTripNo">Keep it</button>
       <button class="modal-confirm" id="deleteTripYes">Yes, delete</button>
@@ -1072,7 +1072,7 @@ textarea{
   <div class="modal-box">
     <div class="modal-icon">🗑️</div>
     <div class="modal-title">Clear all trip data?</div>
-    <div class="modal-sub">This erases all travellers, expenses and the trip name for <strong>everyone</strong> in this trip. Can't undo this one!</div>
+    <div class="modal-sub">This erases all homies, expenses and the trip name for <strong>everyone</strong> in this trip. Can't undo this one!</div>
     <div class="modal-btns">
       <button class="modal-cancel" id="modalCancel">Keep it</button>
       <button class="modal-confirm" id="modalConfirm">Yes, clear</button>
@@ -1106,7 +1106,7 @@ textarea{
       </div>
     </div>
     <h1>TripSplit</h1>
-    <p class="header-sub">Split bills. Keep the memories.</p>
+    <p class="header-sub">Split bills. No cap, no drama. ✌️</p>
     <div class="trip-badge" id="tripBadge" title="Tap to switch trips">
       <span class="dot" id="connDot"></span>
       <span class="code" id="tripCodeDisplay">------</span>
@@ -1120,34 +1120,34 @@ textarea{
 
   <!-- ── TRIP NAME ── -->
   <div class="card">
-    <div class="card-label">📍 Trip Details</div>
-    <input type="text" id="tripName" placeholder="e.g. Goa Squad 2026 🏖️">
+    <div class="card-label">🎯 The Vibe</div>
+    <input type="text" id="tripName" placeholder="e.g. Goa Squad 2026 🏖️ no cap">
   </div>
 
   <!-- ── TRAVELLERS ── -->
   <div class="card">
-    <div class="card-label">👥 Who's Coming?</div>
+    <div class="card-label">👥 Who's Coming 🤝? 🤝</div>
     <div class="friends-list" id="friendsList"></div>
     <div class="action-row">
-      <button class="btn btn-add-friend" id="addFriendBtn">＋ Add Traveller</button>
+      <button class="btn btn-add-friend" id="addFriendBtn">＋ Add Homie</button>
     </div>
   </div>
 
-  <!-- ── EXPENSE LOG ── -->
+  <!-- ── THE TAB ── -->
   <div class="card">
-    <div class="card-label">🧾 Expense Log</div>
+    <div class="card-label">🧾 The Tab</div>
 
     <!-- input row -->
     <div class="exp-input-grid">
       <div class="exp-row-top">
-        <input type="text"   id="expDesc" placeholder="What was it? (e.g. Dinner 🍜)">
+        <input type="text"   id="expDesc" placeholder="What was it? (e.g. dinner 🍜)">
         <input type="number" id="expAmt"  placeholder="₹ Amount" min="0" step="0.01">
       </div>
       <div class="exp-row-bottom">
-        <select id="expPayer"><option value="">Paid by…</option></select>
+        <select id="expPayer"><option value="">Who paid? 👀</option></select>
         <div class="paid-for-wrap" id="paidForWrap">
           <div class="paid-for-trigger" id="paidForTrigger" tabindex="0">
-            <span class="trigger-label" id="paidForLabel">Paid for… (all)</span>
+            <span class="trigger-label" id="paidForLabel">For who? (all)</span>
             <span class="trigger-arrow">▼</span>
           </div>
           <div class="paid-for-dropdown" id="paidForDropdown">
@@ -1167,26 +1167,26 @@ textarea{
     <!-- per-person running totals -->
     <div id="personTotalsWrap" style="display:none">
       <div class="divider"></div>
-      <div class="card-label" style="margin-bottom:8px;color:var(--gold)">💼 Running Totals</div>
+      <div class="card-label" style="margin-bottom:8px;color:var(--gold)">💸 Who's Ballin'</div>
       <div class="person-totals" id="personTotals"></div>
     </div>
   </div>
 
   <!-- ── SPLIT + SHARE + EXPORT + CLEAR ── -->
-  <button class="btn btn-split" id="splitBtn">💰 Calculate Split</button>
+  <button class="btn btn-split" id="splitBtn">💀 Who Owes What</button>
   <button class="btn-share-trip" id="shareTripBtn">🔗 Share Trip Link</button>
-  <button class="btn-export" id="exportBtn">⬇️ Export Trip to Phone</button>
-  <button class="btn-clear" id="clearBtn">🗑️ Clear Trip Data</button>
+  <button class="btn-export" id="exportBtn">📱 Save the Receipts</button>
+  <button class="btn-clear" id="clearBtn">🗑️ Nuke the Trip</button>
 
   <!-- ── SUMMARY ── -->
   <div class="summary-card" id="summary">
-    <div class="summary-title">🧾 Trip Summary</div>
+    <div class="summary-title">🧾 The Receipts</div>
     <div class="stats-grid">
-      <div class="stat-box"><div class="stat-val" id="totalExpense">₹0</div><div class="stat-key">Total Spent</div></div>
-      <div class="stat-box"><div class="stat-val" id="friendCount">0</div><div class="stat-key">Travellers</div></div>
-      <div class="stat-box"><div class="stat-val" id="shareAmount">₹0</div><div class="stat-key">Per Person</div></div>
+      <div class="stat-box"><div class="stat-val" id="totalExpense">₹0</div><div class="stat-key">Bag Dropped</div></div>
+      <div class="stat-box"><div class="stat-val" id="friendCount">0</div><div class="stat-key">Homies</div></div>
+      <div class="stat-box"><div class="stat-val" id="shareAmount">₹0</div><div class="stat-key">Your Cut</div></div>
     </div>
-    <div class="txn-label">💸 Who Pays Whom</div>
+    <div class="txn-label">🤝 Settle Up</div>
     <div id="payments"></div>
     <div class="divider"></div>
     <div class="wa-label">📲 WhatsApp Summary</div>
@@ -1194,10 +1194,10 @@ textarea{
     <button class="btn-copy" id="copyBtn">📋 Copy Summary</button>
   </div>
 
-  <div class="footer">made with <span class="heart">🧡</span> by <span class="brand">FTW.</span></div>
+  <div class="footer">made with <span class="heart">🧡</span> by <span class="brand">FTW.</span> · no cap</div>
 </div>
 
-<!-- ── Traveller Spend Breakdown Sheet ── -->
+<!-- ── Homie Spend Breakdown Sheet ── -->
 <div class="bottom-sheet-overlay" id="spendSheet">
   <div class="bottom-sheet">
     <div class="sheet-handle"></div>
@@ -1467,7 +1467,7 @@ function applyRemoteData(data) {
   // if the user is actively typing in a friend name or an expense field on THIS device,
   // skip applying the remote snapshot entirely — applying a stale/partial snapshot
   // (e.g. mid-typing, before this device's own edit has round-tripped) would silently
-  // wipe local-only changes (like a 2nd/3rd traveller name not yet saved) and break
+  // wipe local-only changes (like a 2nd/3rd homie name not yet saved) and break
   // the Paid By / Paid For dropdowns. The next snapshot after saveState() finishes
   // will catch this device back up.
   const active = document.activeElement;
@@ -1575,7 +1575,7 @@ createTripBtn.addEventListener('click', async () => {
       console.error(e);
       showGateError('Could not create trip. Check your connection and try again.');
       createTripBtn.disabled = false;
-      createTripBtn.textContent = '✈️ Create Trip';
+      createTripBtn.textContent = '✈️ Start the Vibe';
     }
   });
 });
@@ -1591,7 +1591,7 @@ joinTripBtn.addEventListener('click', async () => {
       if (!snap.exists()) {
         showGateError("Trip not found — check the code and try again.");
         joinTripBtn.disabled = false;
-        joinTripBtn.textContent = '🔗 Join Trip';
+        joinTripBtn.textContent = '🔗 Hop In';
         return;
       }
       const data = snap.data();
@@ -1601,7 +1601,7 @@ joinTripBtn.addEventListener('click', async () => {
       console.error(e);
       showGateError('Could not join trip. Check your connection and try again.');
       joinTripBtn.disabled = false;
-      joinTripBtn.textContent = '🔗 Join Trip';
+      joinTripBtn.textContent = '🔗 Hop In';
     }
   });
 });
@@ -1636,8 +1636,8 @@ function enterTrip(code, isSwitch) {
   // reset gate form state for next time it's shown
   gateTripName.value = ''; gateTripCode.value = '';
   gateError.style.display = 'none';
-  createTripBtn.disabled = false; createTripBtn.textContent = '✈️ Create Trip';
-  joinTripBtn.disabled = false; joinTripBtn.textContent = '🔗 Join Trip';
+  createTripBtn.disabled = false; createTripBtn.textContent = '✈️ Start the Vibe';
+  joinTripBtn.disabled = false; joinTripBtn.textContent = '🔗 Hop In';
 
   startListening(code);
 }
@@ -1663,7 +1663,7 @@ document.getElementById('removeTripYes').addEventListener('click', () => {
   forgetTrip(pendingRemoveCode);
   pendingRemoveCode = null;
   renderMyTrips();
-  showToast('📂 Removed from your trips list','var(--sky)','rgba(56,189,248,.3)');
+  showToast('📂 Yeet! Removed from your list','var(--sky)','rgba(56,189,248,.3)');
 });
 
 document.getElementById('deleteTripNo').addEventListener('click', () => {
@@ -1694,7 +1694,7 @@ document.getElementById('deleteTripYes').addEventListener('click', async () => {
 
   forgetTrip(code);
   renderMyTrips();
-  showToast('🗑️ Trip deleted for everyone', 'var(--coral)', 'rgba(255,107,107,.3)');
+  showToast('💀 Trip deleted for everyone', 'var(--coral)', 'rgba(255,107,107,.3)');
 });
 
 // ── trip menu: switch trip ──
@@ -1746,7 +1746,7 @@ function renderFriendRow(f, suppressFocus) {
   avatar.textContent = f.name ? f.name[0].toUpperCase() : '?';
 
   const inp = document.createElement('input');
-  inp.type = 'text'; inp.placeholder = 'Traveller name';
+  inp.type = 'text'; inp.placeholder = "Homie's name";
   inp.value = f.name;
   inp.addEventListener('input', e => {
     f.name = e.target.value.trim();
@@ -1777,7 +1777,7 @@ function renderFriendRow(f, suppressFocus) {
 
 function rebuildPayerSelect() {
   const prev = expPayer.value;
-  expPayer.innerHTML = '<option value="">Paid by…</option>';
+  expPayer.innerHTML = '<option value="">Who paid? 👀</option>';
   friends.filter(f => f.name).forEach(f => {
     const o = document.createElement('option');
     o.value = f.name; o.textContent = f.name;
@@ -1839,7 +1839,7 @@ function selectAllPaidFor() {
 function updatePaidForLabel() {
   const named = friends.filter(f => f.name);
   if (paidForSelected.size === 0 || paidForSelected.size === named.length) {
-    paidForLabel.textContent = 'Everyone';
+    paidForLabel.textContent = 'All the homies';
     paidForAllCheck.textContent = '✓';
     // update all option rows to selected
     paidForDropdown.querySelectorAll('.pf-opt').forEach(r => {
@@ -1873,7 +1873,7 @@ document.addEventListener('click', e => {
   }
 });
 
-// ════════ EXPENSE LOG ════════
+// ════════ THE TAB ════════
 logExpBtn.addEventListener('click', logExpense);
 [expDesc, expAmt].forEach(el =>
   el.addEventListener('keydown', e => { if (e.key === 'Enter') logExpense(); })
@@ -1902,7 +1902,7 @@ function logExpense() {
         // update the row content in-place — no position changes, no ghost rows
         const namedCount = friends.filter(f=>f.name).length;
         const paidForLabel = (!entry.paidFor || entry.paidFor.length === namedCount)
-          ? 'Everyone' : entry.paidFor.join(', ');
+          ? 'All the homies' : entry.paidFor.join(', ');
         existingRow.innerHTML = `
           <div class="log-saved-meta">
             <span class="log-saved-desc">${esc(entry.desc)}</span>
@@ -1947,7 +1947,7 @@ function logExpense() {
     cancelEditExpense();
     updatePersonTotals();
     saveState();
-    showToast('✅ Expense updated!','var(--mint)','rgba(52,211,153,.3)');
+    showToast('✅ Fixed fr fr!','var(--mint)','rgba(52,211,153,.3)');
   } else {
     // ── NEW EXPENSE ──
     const now = new Date();
@@ -1975,7 +1975,7 @@ function renderExpenseEntry(e) {
   row.dataset.eid = e.id;
   const namedCount = friends.filter(f=>f.name).length;
   const paidForLabel = (!e.paidFor || e.paidFor.length === namedCount)
-    ? 'Everyone' : e.paidFor.join(', ');
+    ? 'All the homies' : e.paidFor.join(', ');
 
   row.innerHTML = `
     <div class="log-saved-meta">
@@ -2063,7 +2063,7 @@ function cancelEditExpense() {
 function showNoExpenses() {
   const el = document.createElement('div');
   el.className = 'no-expenses';
-  el.textContent = 'No expenses yet — add your first one above 👆';
+  el.textContent = "Tab's empty bestie 👀 — add something above";
   expenseEntries.appendChild(el);
 }
 
@@ -2089,7 +2089,7 @@ splitBtn.addEventListener('click', calculateSplit);
 
 function calculateSplit() {
   const named = friends.filter(f => f.name);
-  if (named.length < 2) { showToast('👥 Add at least 2 travellers!','var(--coral)','rgba(255,107,107,.3)'); return; }
+  if (named.length < 2) { showToast('👥 Add at least 2 homies!','var(--coral)','rgba(255,107,107,.3)'); return; }
   if (!expenses.length)  { showToast('🧾 Log at least one expense!','var(--coral)','rgba(255,107,107,.3)'); return; }
 
   // net balance per person across all expenses
@@ -2171,7 +2171,7 @@ function showSummary(people, total, transactions, named) {
           btn.innerHTML = '✅ Settled';
           saveState();
           generateWhatsApp(people, total, transactions);
-          showToast('✅ Payment marked settled!','var(--mint)','rgba(52,211,153,.3)');
+          showToast("✅ We're good bestie!",'var(--mint)','rgba(52,211,153,.3)');
         });
       }
 
@@ -2188,22 +2188,22 @@ function generateWhatsApp(people, total, transactions) {
   const avgShare = people.length ? (total / people.length).toFixed(2) : '0.00';
   let t = `✈️ ${trip}\n\n`;
   t += `💰 Total Expense : ₹${total.toFixed(2)}\n`;
-  t += `👥 Travellers    : ${people.length}\n`;
-  t += `🧾 Avg Per Person : ₹${avgShare}\n\n`;
-  t += `📋 Expense Log\n`;
+  t += `👥 Homies    : ${people.length}\n`;
+  t += `🧾 Each Person's Cut : ₹${avgShare}\n\n`;
+  t += `📋 The Tab\n`;
   expenses.forEach(e => {
     const named = friends.filter(f=>f.name).map(f=>f.name);
     const forStr = (!e.paidFor || e.paidFor.length === named.length) ? 'everyone' : e.paidFor.join(', ');
     t += `• ${e.desc} — ₹${e.amount.toFixed(2)} (paid by ${e.payer}, for ${forStr}) [${e.ts}]\n`;
   });
-  t += `\n💸 Who Pays Whom\n`;
-  if (!transactions.length) { t += 'Everyone has already paid equally! 🎉'; }
+  t += `\n🤝 Settle Up\n`;
+  if (!transactions.length) { t += 'All the homies has already paid equally! 🎉'; }
   else { transactions.forEach(x => {
     const key = `${x.from}→${x.to}`;
     const tag = settlements[key] ? ' ✅' : '';
     t += `• ${x.from} → ${x.to} : ₹${x.amount.toFixed(2)}${tag}\n`;
   }); }
-  t += `\n\nGenerated by TripSplit ✈️ · ftw.`;
+  t += `\n\nGenerated by TripSplit ✈️ · no cap · ftw.`;
   document.getElementById('summaryText').value = t;
 }
 
@@ -2263,7 +2263,7 @@ shareTripBtn.addEventListener('click', async () => {
   // Clipboard fallback
   try {
     await navigator.clipboard.writeText(url);
-    showToast('🔗 Trip link copied to clipboard!','var(--purple)','rgba(155,114,255,.3)');
+    showToast('🔗 Link copied — send it to the squad!','var(--purple)','rgba(155,114,255,.3)');
   } catch (e) {
     // Last resort: select a temporary input
     const tmp = document.createElement('input');
@@ -2272,7 +2272,7 @@ shareTripBtn.addEventListener('click', async () => {
     tmp.select(); tmp.setSelectionRange(0, 99999);
     document.execCommand('copy');
     document.body.removeChild(tmp);
-    showToast('🔗 Trip link copied!','var(--purple)','rgba(155,114,255,.3)');
+    showToast('🔗 Copied — send it no cap!','var(--purple)','rgba(155,114,255,.3)');
   }
 });
 
@@ -2308,7 +2308,7 @@ exportBtn.addEventListener('click', () => {
   document.body.removeChild(a);
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 
-  showToast('⬇️ Trip downloaded to your phone!','var(--lime)','rgba(163,230,53,.3)');
+  showToast('📱 Receipts saved bestie!','var(--lime)','rgba(163,230,53,.3)');
 });
 
 // ════════ IMPORT TRIP ════════
@@ -2366,7 +2366,7 @@ importFileInput.addEventListener('change', async (e) => {
             data.settlements && Object.keys(data.settlements).length) {
           setTimeout(() => calculateSplit(), 200);
         }
-        showToast('📂 Trip restored from file!','var(--lime)','rgba(163,230,53,.3)');
+        showToast("📂 Trip's back bestie!",'var(--lime)','rgba(163,230,53,.3)');
       } catch (err) {
         console.error(err);
         showGateError('Could not import trip. Check your connection and try again.');
@@ -2403,7 +2403,7 @@ modalConfirm.addEventListener('click', async () => {
   rebuildPayerSelect();
   showNoExpenses();
 
-  // fresh start with 2 blank travellers
+  // fresh start with 2 blank homies
   addFriend(null, false); addFriend(null, true);
 
   // push the cleared state to Firestore immediately (not debounced) so it syncs now
@@ -2413,7 +2413,7 @@ modalConfirm.addEventListener('click', async () => {
     } catch (e) { console.warn('Clear sync failed:', e); }
   }
 
-  showToast('🗑️ Trip cleared for everyone! 🌟','var(--sky)','rgba(56,189,248,.3)');
+  showToast("🗑️ Nuked. Fresh slate fr 🌟",'var(--sky)','rgba(56,189,248,.3)');
 });
 
 // ════════ UTILS ════════
@@ -2446,7 +2446,7 @@ function openSpendSheet(name) {
     paid.forEach(e => {
       const named = friends.filter(f => f.name).map(f => f.name);
       const forStr = (!e.paidFor || e.paidFor.length === named.length)
-        ? 'Everyone' : e.paidFor.join(', ');
+        ? 'All the homies' : e.paidFor.join(', ');
       const div = document.createElement('div');
       div.className = 'spend-item';
       div.innerHTML = `
@@ -2627,7 +2627,7 @@ txnSheet.addEventListener('click', e => { if (e.target === txnSheet) txnSheet.cl
           // Clean the ?trip= param from the URL so refreshing doesn't re-trigger join
           window.history.replaceState({}, '', window.location.pathname);
           enterTrip(code);
-          showToast('🔗 Joined trip via shared link!','var(--purple)','rgba(155,114,255,.3)');
+          showToast("🔗 You're in the squad!",'var(--purple)','rgba(155,114,255,.3)');
           return;
         } else {
           // Code in URL is invalid — fall through to gate screen with an error
